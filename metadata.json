@@ -1,0 +1,5 @@
+{
+  "name": "StoreApp",
+  "description": "A premium shopping experience with hidden admin controls and real-time support.",
+  "requestFramePermissions": ["geolocation"]
+}
