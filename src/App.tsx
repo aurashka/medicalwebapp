@@ -20,6 +20,8 @@ import AdminOrders from "./pages/admin/Orders";
 import AdminUsers from "./pages/admin/Users";
 import AdminUserDetail from "./pages/admin/UserDetail";
 import AdminCoupons from "./pages/admin/Coupons";
+import AdminCategories from "./pages/admin/Categories";
+import AdminFeedback from "./pages/admin/Feedback";
 import HelpSupport from "./pages/HelpSupport";
 import Profile from "./pages/Profile";
 
@@ -77,6 +79,8 @@ export default function App() {
             <Route path="/admin/users" element={<ProtectedRoute adminOnly><AdminUsers /></ProtectedRoute>} />
             <Route path="/admin/user/:uid" element={<ProtectedRoute adminOnly><AdminUserDetail /></ProtectedRoute>} />
             <Route path="/admin/coupons" element={<ProtectedRoute adminOnly><AdminCoupons /></ProtectedRoute>} />
+            <Route path="/admin/categories" element={<ProtectedRoute adminOnly><AdminCategories /></ProtectedRoute>} />
+            <Route path="/admin/feedback" element={<ProtectedRoute adminOnly><AdminFeedback /></ProtectedRoute>} />
 
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>

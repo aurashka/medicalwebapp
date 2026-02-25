@@ -1,3 +1,11 @@
+export interface Category {
+  id: string;
+  name: string;
+  description?: string;
+  image?: string;
+  active: boolean;
+}
+
 export interface Message {
   id: string;
   userId: string;
@@ -13,7 +21,7 @@ export interface Product {
   brandName: string;
   genericName: string;
   composition: string;
-  category: 'Tablet' | 'Capsule' | 'Syrup' | 'Injection' | 'Ointment' | 'Other';
+  category: string;
   shortDescription: string;
   longDescription: string;
   highlights: string[];
@@ -22,6 +30,7 @@ export interface Product {
   finalPrice: number;
   gst: number;
   prescriptionRequired: boolean;
+  packSize: string;
   
   // Media
   images: string[];
@@ -59,6 +68,7 @@ export interface Product {
   reviewsCount: number;
   featured: boolean;
   status: 'draft' | 'published';
+  showManufacturer: boolean;
   manufacturer: {
     name: string;
     details: string;
@@ -106,7 +116,21 @@ export interface User {
     pincode?: string;
     city?: string;
     state?: string;
+    landmark?: string;
+    isPrimary?: boolean;
+    type?: 'Home' | 'Work' | 'Other';
   };
+  
+  addresses?: {
+    id: string;
+    address: string;
+    pincode: string;
+    city: string;
+    state: string;
+    landmark?: string;
+    type: 'Home' | 'Work' | 'Other';
+    isPrimary: boolean;
+  }[];
   
   wishlist: string[]; // Product IDs
 }

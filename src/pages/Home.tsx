@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ref, onValue } from 'firebase/database';
 import { db } from '../App';
-import { Product } from '../types';
+import { Product, Category } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, Bell, SlidersHorizontal, ShoppingCart, User as UserIcon, MessageCircle, Home as HomeIcon, Heart, Sparkles, ChevronRight, MapPin, Star } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -10,26 +10,38 @@ import { useCart } from '../context/CartContext';
 
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<string[]>(['All']);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const { user } = useAuth();
   const { items } = useCart();
   const navigate = useNavigate();
 
-  const categories = ['All', 'Tablet', 'Capsule', 'Syrup', 'Injection', 'Ointment'];
-
   useEffect(() => {
     const productsRef = ref(db, 'products');
-    return onValue(productsRef, (snapshot) => {
+    const categoriesRef = ref(db, 'categories');
+
+    const unsubProducts = onValue(productsRef, (snapshot) => {
       const data = snapshot.val();
       if (data) {
-        const list = Object.entries(data).map(([id, val]: any) => ({
-          id,
-          ...val
-        }));
-        setProducts(list);
+        setProducts(Object.entries(data).map(([id, val]: any) => ({ id, ...val })));
       }
     });
+
+    const unsubCategories = onValue(categoriesRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        const catList = Object.values(data).map((c: any) => c.name);
+        setCategories(['All', ...catList]);
+      } else {
+        setCategories(['All']);
+      }
+    });
+
+    return () => {
+      unsubProducts();
+      unsubCategories();
+    };
   }, []);
 
   const filteredProducts = products.filter(p => {
@@ -160,12 +172,12 @@ export default function Home() {
                     className="w-44 bg-white p-4 rounded-[32px] shadow-sm border border-gray-100 space-y-3 flex-shrink-0"
                   >
                     <div className="aspect-square rounded-2xl overflow-hidden bg-gray-50 flex items-center justify-center p-4">
-                      <img src={product.image} alt={product.name} className="max-w-full max-h-full object-contain" />
+                      <img src={product.images?.[0] || 'https://via.placeholder.com/150'} alt={product.name} className="max-w-full max-h-full object-contain" />
                     </div>
                     <div>
                       <h3 className="font-bold text-gray-900 truncate text-xs">{product.name}</h3>
                       <p className="text-[10px] text-gray-400 font-medium mb-1">{product.brandName}</p>
-                      <p className="text-[#002B9A] font-bold text-sm">${product.price.toFixed(2)}</p>
+                      <p className="text-[#002B9A] font-bold text-sm">${(product.finalPrice || 0).toFixed(2)}</p>
                     </div>
                   </motion.div>
                 </Link>
@@ -190,7 +202,7 @@ export default function Home() {
                   className="bg-white p-4 rounded-[32px] shadow-sm border border-gray-100 space-y-3"
                 >
                   <div className="aspect-square rounded-2xl overflow-hidden bg-gray-50 flex items-center justify-center p-4 relative">
-                    <img src={product.image} alt={product.name} className="max-w-full max-h-full object-contain" />
+                    <img src={product.images?.[0] || 'https://via.placeholder.com/150'} alt={product.name} className="max-w-full max-h-full object-contain" />
                     {product.discount > 0 && (
                       <div className="absolute top-2 left-2 bg-red-500 text-white text-[8px] font-bold px-2 py-1 rounded-full">
                         {product.discount}% OFF
@@ -201,10 +213,10 @@ export default function Home() {
                     <h3 className="font-bold text-gray-900 truncate text-sm">{product.name}</h3>
                     <p className="text-[10px] text-gray-400 font-medium">{product.brandName}</p>
                     <div className="flex items-center justify-between mt-2">
-                      <p className="text-[#002B9A] font-bold text-sm">${product.price.toFixed(2)}</p>
+                      <p className="text-[#002B9A] font-bold text-sm">${(product.finalPrice || 0).toFixed(2)}</p>
                       <div className="flex items-center gap-1 text-yellow-400">
                         <Star className="w-3 h-3 fill-current" />
-                        <span className="text-[10px] font-bold text-gray-900">{product.rating}</span>
+                        <span className="text-[10px] font-bold text-gray-900">{product.rating || 0}</span>
                       </div>
                     </div>
                   </div>

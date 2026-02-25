@@ -51,11 +51,11 @@ export default function Wishlist() {
               className="bg-white p-4 rounded-[32px] shadow-sm flex items-center gap-4"
             >
               <Link to={`/product/${product.id}`} className="w-20 h-20 rounded-2xl bg-gray-50 flex items-center justify-center p-2">
-                <img src={product.image} alt={product.name} className="max-w-full max-h-full object-contain" />
+                <img src={product.images?.[0] || 'https://via.placeholder.com/150'} alt={product.name} className="max-w-full max-h-full object-contain" />
               </Link>
               <div className="flex-1 min-w-0">
                 <h3 className="font-bold text-[#1A1A1A] truncate">{product.name}</h3>
-                <p className="text-[#002B9A] font-bold mt-1">${product.price.toFixed(2)}</p>
+                <p className="text-[#002B9A] font-bold mt-1">${(product.finalPrice || 0).toFixed(2)}</p>
               </div>
               <div className="flex flex-col gap-2">
                 <button

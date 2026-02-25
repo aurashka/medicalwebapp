@@ -69,12 +69,12 @@ export default function Cart() {
               className="bg-white p-4 rounded-[32px] shadow-sm flex items-center gap-4"
             >
               <div className="w-20 h-20 rounded-2xl bg-gray-50 flex items-center justify-center p-2">
-                <img src={item.image} alt={item.name} className="max-w-full max-h-full object-contain" />
+                <img src={item.images?.[0] || 'https://via.placeholder.com/150'} alt={item.name} className="max-w-full max-h-full object-contain" />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-bold text-[#1A1A1A] truncate">{item.name}</h3>
-                <p className="text-[10px] text-gray-400">Size: {item.size || 'N/A'}</p>
-                <p className="text-[#002B9A] font-bold mt-1">${item.price.toFixed(2)}</p>
+                <p className="text-[10px] text-gray-400">{item.brandName}</p>
+                <p className="text-[#002B9A] font-bold mt-1">${(item.finalPrice || 0).toFixed(2)}</p>
               </div>
               <div className="flex flex-col items-end gap-2">
                 <button onClick={() => removeFromCart(item.id)} className="text-gray-300 hover:text-red-500 transition-colors">

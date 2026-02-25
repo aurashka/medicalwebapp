@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { ref, onValue, push, set } from 'firebase/database';
 import { db } from '../../App';
-import { Product } from '../../types';
+import { Product, Category } from '../../types';
 import { motion } from 'motion/react';
 import { Plus, Edit2, Trash2, X, Upload, Loader2 } from 'lucide-react';
 import { uploadToImgBB } from '../../lib/utils';
 
 export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(false);
@@ -18,6 +19,7 @@ export default function AdminProducts() {
     brandName: '',
     genericName: '',
     composition: '',
+    packSize: '',
     category: 'Tablet',
     shortDescription: '',
     longDescription: '',
@@ -61,7 +63,8 @@ export default function AdminProducts() {
       slug: ''
     },
     status: 'published' as 'draft' | 'published',
-    featured: false
+    featured: false,
+    showManufacturer: true
   });
 
   useEffect(() => {
@@ -71,6 +74,7 @@ export default function AdminProducts() {
         brandName: editingProduct.brandName || '',
         genericName: editingProduct.genericName || '',
         composition: editingProduct.composition || '',
+        packSize: editingProduct.packSize || '',
         category: editingProduct.category || 'Tablet',
         shortDescription: editingProduct.shortDescription || '',
         longDescription: editingProduct.longDescription || '',
@@ -114,19 +118,34 @@ export default function AdminProducts() {
           slug: editingProduct.seo?.slug || ''
         },
         status: editingProduct.status || 'published',
-        featured: editingProduct.featured || false
+        featured: editingProduct.featured || false,
+        showManufacturer: editingProduct.showManufacturer ?? true
       });
     }
   }, [editingProduct]);
 
   useEffect(() => {
     const productsRef = ref(db, 'products');
-    return onValue(productsRef, (snapshot) => {
+    const categoriesRef = ref(db, 'categories');
+
+    const unsubProducts = onValue(productsRef, (snapshot) => {
       const data = snapshot.val();
       if (data) {
         setProducts(Object.entries(data).map(([id, val]: any) => ({ id, ...val })));
       }
     });
+
+    const unsubCategories = onValue(categoriesRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        setCategories(Object.entries(data).map(([id, val]: any) => ({ id, ...val })));
+      }
+    });
+
+    return () => {
+      unsubProducts();
+      unsubCategories();
+    };
   }, []);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -199,6 +218,7 @@ export default function AdminProducts() {
                 brandName: '',
                 genericName: '',
                 composition: '',
+                packSize: '',
                 category: 'Tablet',
                 shortDescription: '',
                 longDescription: '',
@@ -242,7 +262,8 @@ export default function AdminProducts() {
                   slug: ''
                 },
                 status: 'published',
-                featured: false
+                featured: false,
+                showManufacturer: true
               });
               setIsModalOpen(true);
             }}
@@ -256,13 +277,13 @@ export default function AdminProducts() {
           {products.map(product => (
             <div key={product.id} className="bg-white p-6 rounded-[32px] shadow-sm flex flex-col">
               <div className="aspect-square rounded-2xl bg-gray-50 flex items-center justify-center p-4 mb-4">
-                <img src={product.image} alt={product.name} className="max-w-full max-h-full object-contain" />
+                <img src={product.images?.[0] || 'https://via.placeholder.com/150'} alt={product.name} className="max-w-full max-h-full object-contain" />
               </div>
               <div className="flex-1">
                 <h3 className="font-bold text-lg">{product.name}</h3>
-                <p className="text-gray-500 text-sm line-clamp-2 mb-2">{product.description}</p>
+                <p className="text-gray-500 text-sm line-clamp-2 mb-2">{product.shortDescription}</p>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#002B9A] font-bold">${product.price}</span>
+                  <span className="text-[#002B9A] font-bold">${(product.finalPrice || 0).toFixed(2)}</span>
                   <span className="text-xs bg-gray-100 px-3 py-1 rounded-full text-gray-600">Stock: {product.stock}</span>
                 </div>
               </div>
@@ -270,15 +291,6 @@ export default function AdminProducts() {
                 <button
                   onClick={() => {
                     setEditingProduct(product);
-                    setFormData({
-                      name: product.name,
-                      description: product.description,
-                      price: product.price.toString(),
-                      category: product.category,
-                      stock: product.stock.toString(),
-                      size: product.size || '',
-                      image: product.image
-                    });
                     setIsModalOpen(true);
                   }}
                   className="flex-1 bg-gray-100 text-gray-600 py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-gray-200"
@@ -347,18 +359,26 @@ export default function AdminProducts() {
                     />
                   </div>
                   <div className="space-y-1">
+                    <label className="text-xs font-bold text-gray-400 uppercase">Pack Size</label>
+                    <input
+                      type="text"
+                      value={formData.packSize}
+                      onChange={e => setFormData(p => ({ ...p, packSize: e.target.value }))}
+                      className="w-full px-4 py-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-[#002B9A]"
+                      placeholder="e.g. 10 Tablets, 100ml"
+                    />
+                  </div>
+                  <div className="space-y-1">
                     <label className="text-xs font-bold text-gray-400 uppercase">Category</label>
                     <select
                       value={formData.category}
-                      onChange={e => setFormData(p => ({ ...p, category: e.target.value as any }))}
+                      onChange={e => setFormData(p => ({ ...p, category: e.target.value }))}
                       className="w-full px-4 py-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-[#002B9A]"
                     >
-                      <option>Tablet</option>
-                      <option>Capsule</option>
-                      <option>Syrup</option>
-                      <option>Injection</option>
-                      <option>Ointment</option>
-                      <option>Other</option>
+                      <option value="">Select Category</option>
+                      {categories.map(cat => (
+                        <option key={cat.id} value={cat.name}>{cat.name}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -370,6 +390,24 @@ export default function AdminProducts() {
                     onChange={e => setFormData(p => ({ ...p, composition: e.target.value }))}
                     className="w-full px-4 py-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-[#002B9A]"
                   />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-gray-400 uppercase">Short Description</label>
+                    <textarea
+                      value={formData.shortDescription}
+                      onChange={e => setFormData(p => ({ ...p, shortDescription: e.target.value }))}
+                      className="w-full px-4 py-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-[#002B9A] h-20"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-gray-400 uppercase">Long Description</label>
+                    <textarea
+                      value={formData.longDescription}
+                      onChange={e => setFormData(p => ({ ...p, longDescription: e.target.value }))}
+                      className="w-full px-4 py-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-[#002B9A] h-20"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -455,6 +493,15 @@ export default function AdminProducts() {
                     />
                     <span className="text-sm font-bold text-gray-700">Featured Product</span>
                   </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formData.showManufacturer}
+                      onChange={e => setFormData(p => ({ ...p, showManufacturer: e.target.checked }))}
+                      className="w-5 h-5 rounded border-gray-300 text-[#002B9A] focus:ring-[#002B9A]"
+                    />
+                    <span className="text-sm font-bold text-gray-700">Show Manufacturer Info</span>
+                  </label>
                 </div>
               </div>
 
@@ -501,18 +548,36 @@ export default function AdminProducts() {
                 <h3 className="text-lg font-bold border-b pb-2">Medical Information</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase">Uses</label>
+                    <label className="text-xs font-bold text-gray-400 uppercase">Uses For (Symptoms/Conditions)</label>
                     <textarea
                       value={formData.medicalInfo.uses}
                       onChange={e => setFormData(p => ({ ...p, medicalInfo: { ...p.medicalInfo, uses: e.target.value } }))}
+                      placeholder="e.g. Fever, Headache, Muscle Pain"
                       className="w-full px-4 py-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-[#002B9A] h-24"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase">Dosage</label>
+                    <label className="text-xs font-bold text-gray-400 uppercase">How to Take (Instructions)</label>
+                    <textarea
+                      value={formData.medicalInfo.whenToTake}
+                      onChange={e => setFormData(p => ({ ...p, medicalInfo: { ...p.medicalInfo, whenToTake: e.target.value } }))}
+                      placeholder="e.g. Take one tablet twice a day after meals"
+                      className="w-full px-4 py-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-[#002B9A] h-24"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-gray-400 uppercase">Dosage Details</label>
                     <textarea
                       value={formData.medicalInfo.dosage}
                       onChange={e => setFormData(p => ({ ...p, medicalInfo: { ...p.medicalInfo, dosage: e.target.value } }))}
+                      className="w-full px-4 py-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-[#002B9A] h-24"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-gray-400 uppercase">Side Effects</label>
+                    <textarea
+                      value={formData.medicalInfo.sideEffects}
+                      onChange={e => setFormData(p => ({ ...p, medicalInfo: { ...p.medicalInfo, sideEffects: e.target.value } }))}
                       className="w-full px-4 py-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-[#002B9A] h-24"
                     />
                   </div>

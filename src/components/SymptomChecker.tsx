@@ -128,7 +128,7 @@ export default function SymptomChecker() {
                   className="w-full bg-white p-6 rounded-[32px] shadow-sm border border-gray-100 flex items-center gap-4 text-left hover:border-[#002B9A] transition-all group"
                 >
                   <div className="w-16 h-16 rounded-2xl bg-gray-50 p-2 flex-shrink-0">
-                    <img src={product.image} alt={product.name} className="w-full h-full object-contain" />
+                    <img src={product.images?.[0] || 'https://via.placeholder.com/150'} alt={product.name} className="w-full h-full object-contain" />
                   </div>
                   <div className="flex-1 space-y-1">
                     <h4 className="font-bold text-gray-900 group-hover:text-[#002B9A] transition-colors">{product.name}</h4>
